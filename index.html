@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HODL Quest — The Bitcoin Trading Game</title>
+<meta name="description" content="Turn $1,000 into a fortune — or a cautionary tale. A Bitcoin trading game with random historic events, leverage and friend challenges.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="₿ HODL Quest — can you beat my score?">
+<meta property="og:description" content="Trade Bitcoin month by month. Crashes, hacks, ETFs, degen leverage. Same market, your skills — beat my score!">
+<meta property="og:image" content="https://xomril.github.io/hodl-quest/og.jpg">
+<meta property="og:url" content="https://xomril.github.io/hodl-quest/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="₿ HODL Quest — can you beat my score?">
+<meta name="twitter:description" content="Trade Bitcoin month by month. Same market, your skills — beat my score!">
+<meta name="twitter:image" content="https://xomril.github.io/hodl-quest/og.jpg">
 <style>
 :root{
   --bg:#0a0d14;--panel:#111723;--panel2:#151c2b;--line:#1f2a3d;--txt:#e8edf7;--mut:#8593ab;
@@ -146,6 +156,7 @@ body.bull::before{opacity:1}body.bear::after{opacity:1}
 .seedrow{display:flex;gap:8px;justify-content:center;align-items:center;margin:6px 0 4px}
 .seedrow input{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px;text-align:center;font:14px var(--mono);width:170px}
 .hero{font-size:64px;font-weight:900;letter-spacing:-2px;line-height:1;background:linear-gradient(180deg,#ffd166,#f7931a 60%,#b3560a);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 22px #f7931a66);margin:6px 0 2px}
+.xbtn{display:block;text-align:center;text-decoration:none;margin-top:10px;background:#000;color:#fff;border:1px solid #ffffff44;font-size:15px}
 .cardimg{width:100%;border-radius:14px;display:block;box-shadow:0 10px 40px #000a}
 details{text-align:left;margin:8px 0;background:var(--panel2);border-radius:10px;padding:8px 12px}summary{cursor:pointer;font-weight:700;color:var(--or)}
 .tab.on.degen{background:#b06cff22;border-color:#b06cff;color:#d3a8ff}
@@ -244,6 +255,7 @@ const fk=n=>n>=1e6?'$'+(n/1e6).toFixed(1)+'M':n>=1e4?'$'+(n/1e3).toFixed(0)+'k':
 const fb=n=>n.toFixed(n>=1?4:5);
 const pc=(n,s=true)=>(n>0&&s?'+':'')+(n*100).toFixed(1)+'%';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const SHARE_URL='https://xomril.github.io/hodl-quest/';
 const START_YEAR=2015, FEE=0.005, TAX=0.15;
 const dlabel=t=>MON[t%12]+' '+(START_YEAR+Math.floor(t/12));
 const DIFF={
@@ -885,16 +897,22 @@ async function endGame(){
   sfx(ratio>=1?'win':'bad');if(ratio>=1){burst('win');setTimeout(()=>burst('win'),600)}else burst('crash');
   const pers=persona(),rc=recap(),code=G.seed+'-'+Math.round(n);
   await wrapped(pers,rc);
-  const share=`${R[1]} HODL Quest — ${R[2]} (${pers[0]} ${pers[1]})\n$1,000 → ${f$(n)} (${ratio.toFixed(1)}×) · ${beat?'beat':'lost to'} the HODL bot\n🎯 Beat my score on the SAME market — enter code ${code} (${G.D.name}, ${G.years}y)`;
+  const link=SHARE_URL+'#seed-'+code;
+  const share=`${R[1]} HODL Quest — ${R[2]} (${pers[0]} ${pers[1]})\n$1,000 → ${f$(n)} (${ratio.toFixed(1)}×) · ${beat?'beat':'lost to'} the HODL bot\n🎯 Beat my score on the SAME market (code ${code}, ${G.D.name}, ${G.years}y):\n${link}`;
+  const tweet=`${R[1]} I'm a ${R[2]} in HODL Quest: $1,000 → ${f$(n)} (${ratio.toFixed(1)}×)${beat?' and I beat the HODL bot':''}. Think you can beat me on the same market? 🎯`;
+  const xurl='https://x.com/intent/post?text='+encodeURIComponent(tweet)+'&url='+encodeURIComponent(link)+'&hashtags=HODLQuest,Bitcoin';
   const card=makeCard(R,n,ratio,beat,pers,rc,code);
   const fr=G.target?`<p style="text-align:center;font-weight:800;margin:0 0 10px" class="${n>G.target?'up':'dn'}">🎯 ${n>G.target?'You BEAT':'You lost to'} your friend's ${f$(G.target)}!</p>`:'';
   const body=`${fr}<img class="cardimg" src="${card.toDataURL('image/png')}" alt="Your result card">
    <p class="mini" style="text-align:center">📸 Right-click / long-press the card to save it · ${n>best?'🆕 NEW PERSONAL BEST':'Best here: '+f$(best)}</p>
-   <textarea readonly style="width:100%;height:76px;background:#0b1020;color:#b6c1d6;border:1px solid var(--line);border-radius:8px;padding:6px;font:12px var(--mono)">${share}</textarea>`;
+   <a class="btn xbtn" id="xShare" href="${xurl}" target="_blank" rel="noopener">𝕏 &nbsp;Share on X <small style="font-weight:500;opacity:.7">(card image is copied — paste it into your post)</small></a>
+   <textarea readonly style="margin-top:10px;width:100%;height:92px;background:#0b1020;color:#b6c1d6;border:1px solid var(--line);border-radius:8px;padding:6px;font:12px var(--mono)">${share}</textarea>`;
   const copyText=async()=>{try{await navigator.clipboard.writeText(share);toast('📋 Challenge copied — paste it anywhere!')}catch(e){$('modal').querySelector('textarea').select();toast('Select & copy the text below')}};
-  const copyImg=async()=>{try{const blob=await new Promise(r=>card.toBlob(r));await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('🖼️ Image copied!')}catch(e){toast('Right-click / long-press the card to save it')}};
-  await modal({emoji:'',title:`Game over — ${dlabel(G.T)}`,tone:ratio>=1?'good':'bad',body,buttons:[
+  const copyImg=async()=>{try{const blob=await new Promise(r=>card.toBlob(r));await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('🖼️ Image copied — paste it into your post')}catch(e){toast('Right-click / long-press the card to save it')}};
+  const mp=modal({emoji:'',title:`Game over — ${dlabel(G.T)}`,tone:ratio>=1?'good':'bad',body,buttons:[
     {label:'🔁 Play again',cls:'pri'},{label:'📋 Copy challenge',keep:true,on:copyText},{label:'🖼️ Copy image',keep:true,on:copyImg}]});
+  $('xShare').addEventListener('click',()=>{copyImg()});
+  await mp;
   await startScreen(false);
 }
 
