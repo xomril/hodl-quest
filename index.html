@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HODL Quest — The Bitcoin Trading Game</title>
+<style>
+:root{
+  --bg:#0a0d14;--panel:#111723;--panel2:#151c2b;--line:#1f2a3d;--txt:#e8edf7;--mut:#8593ab;
+  --or:#f7931a;--gr:#2ee59d;--rd:#ff4d6d;--bl:#5aa9ff;--gold:#ffd166;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{background:radial-gradient(1200px 600px at 15% -10%,#1b2540 0,transparent 60%),radial-gradient(900px 500px at 100% 0,#2a1a0a 0,transparent 55%),var(--bg);min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{max-width:1280px;margin:0 auto;padding:14px}
+#app.shake{animation:shake .6s}
+@keyframes shake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-7px,3px)}40%,60%{transform:translate(7px,-3px)}}
+header{display:flex;align-items:center;gap:16px;padding:10px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:14px}
+.logo{font-weight:800;letter-spacing:.5px;font-size:18px;white-space:nowrap}
+.logo .b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--or);color:#fff;margin-right:8px;font-size:18px;box-shadow:0 0 18px #f7931a88}
+.logo em{font-style:normal;color:var(--or)}
+.date{font-family:var(--mono);font-weight:700;font-size:16px;background:var(--panel2);padding:5px 12px;border-radius:8px;border:1px solid var(--line);white-space:nowrap}
+.prog{flex:1;position:relative;height:22px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;overflow:hidden;min-width:80px}
+#progBar{height:100%;width:0;background:linear-gradient(90deg,#b3560a,var(--or),var(--gold));transition:width .5s}
+#progTxt{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:600;text-shadow:0 1px 2px #000}
+.ibtn{width:34px;height:34px;border-radius:9px;background:var(--panel2);border:1px solid var(--line)}
+.ibtn:hover{border-color:var(--or)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h3{margin:0 0 10px;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut);font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.left{display:flex;flex-direction:column;gap:14px;min-width:0}
+.right{display:flex;flex-direction:column;gap:14px}
+.pricebar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 26px}
+#price{font-family:var(--mono);font-size:38px;font-weight:800;line-height:1;color:#fff}
+.chg{font-family:var(--mono);font-weight:700;padding:3px 9px;border-radius:7px;font-size:14px}
+.up{color:var(--gr);background:#2ee59d1c}.dn{color:var(--rd);background:#ff4d6d1c}.fl{color:var(--mut);background:#ffffff10}
+.mini{font-size:11px;color:var(--mut)}.mini b{display:block;font-family:var(--mono);font-size:14px;color:var(--txt)}
+.tgl{margin-left:auto;display:flex;gap:6px}
+.tgl button{padding:4px 10px;border-radius:7px;background:var(--panel2);border:1px solid var(--line);font-size:12px;color:var(--mut)}
+.tgl button.on{color:#fff;border-color:var(--or);background:#f7931a22}
+.chartwrap{position:relative;height:clamp(260px,46vh,470px);margin-top:10px}
+#chart{width:100%;height:100%;display:block;cursor:crosshair}
+#tip{position:absolute;pointer-events:none;background:#0b1020ee;border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:12px;display:none;max-width:230px;z-index:3}
+#tip b{font-family:var(--mono)}
+.news{display:flex;gap:14px;align-items:center;border-left:4px solid var(--mut);transition:border-color .3s}
+.news.good{border-left-color:var(--gr);background:linear-gradient(90deg,#2ee59d14,var(--panel) 40%)}
+.news.bad{border-left-color:var(--rd);background:linear-gradient(90deg,#ff4d6d14,var(--panel) 40%)}
+.news.neutral{border-left-color:var(--bl)}
+#newsE{font-size:40px;line-height:1}
+#newsT{font-weight:800;font-size:17px}
+#newsX{color:var(--mut);margin-top:2px}
+#newsM{font-family:var(--mono);font-size:12px;margin-top:4px}
+#journal{max-height:150px;overflow:auto;font-size:12.5px}
+#journal div{padding:4px 0;border-bottom:1px dashed #ffffff0f;color:#b6c1d6}
+#journal span{color:var(--mut);font-family:var(--mono);margin-right:8px}
+.nw{font-family:var(--mono);font-size:30px;font-weight:800}
+.row{display:flex;justify-content:space-between;padding:4px 0;font-size:13px}
+.row span:first-child{color:var(--mut)}.row b{font-family:var(--mono)}
+#spark{width:100%;height:46px;display:block;margin-top:6px}
+.gwrap{display:flex;flex-direction:column;align-items:center}
+.gauge{position:relative;width:200px;height:100px;border-radius:200px 200px 0 0;overflow:hidden;background:conic-gradient(from 270deg at 50% 100%,#ff4d6d 0deg,#ff9f43 50deg,#ffd166 90deg,#8be28b 130deg,#2ee59d 180deg,transparent 180deg)}
+.gauge::after{content:"";position:absolute;left:50%;bottom:-70px;width:140px;height:140px;margin-left:-70px;border-radius:50%;background:var(--panel)}
+#needle{position:absolute;left:50%;bottom:0;width:4px;height:88px;margin-left:-2px;background:#fff;border-radius:3px;transform-origin:50% 100%;transform:rotate(0);transition:transform 1s cubic-bezier(.3,1.6,.5,1);z-index:2;box-shadow:0 0 8px #fff}
+#fgv{font-family:var(--mono);font-size:26px;font-weight:800;margin-top:6px}
+#fgl{font-size:12px;color:var(--mut)}
+#whisper{margin-top:8px;font-size:12px;padding:6px 10px;border-radius:8px;background:#7b5cff22;border:1px solid #7b5cff66;display:none;text-align:center}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.tab{padding:10px 4px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-weight:700;font-size:12px;transition:.15s}
+.tab small{display:block;font-weight:500;color:var(--mut);font-size:10px}
+.tab:hover{transform:translateY(-1px)}
+.tab.on.buy{background:#2ee59d22;border-color:var(--gr);color:var(--gr)}
+.tab.on.sell{background:#ff4d6d22;border-color:var(--rd);color:var(--rd)}
+.tab.on.hold{background:#5aa9ff22;border-color:var(--bl);color:var(--bl)}
+.chips{display:flex;gap:6px;margin:8px 0}
+.chip{flex:1;padding:6px 0;border-radius:8px;background:var(--panel2);border:1px solid var(--line);font-size:12px;font-weight:600}
+.chip.on,.chip:hover{border-color:var(--or);color:var(--or)}
+input[type=range]{width:100%;accent-color:var(--or)}
+#preview{font-family:var(--mono);font-size:13px;background:var(--panel2);border-radius:10px;padding:10px;min-height:62px;border:1px dashed var(--line)}
+.btn{padding:12px 16px;border-radius:11px;border:0;font-weight:800;background:var(--panel2);border:1px solid var(--line);transition:.15s}
+.btn:hover{filter:brightness(1.2);transform:translateY(-1px)}
+.btn.pri{background:linear-gradient(180deg,#ffa63d,#e5780a);color:#1a0f00;border-color:#ffb867;box-shadow:0 4px 18px #f7931a55}
+.btn.red{background:#ff4d6d22;border-color:var(--rd);color:#ff9aab}
+.btn.grn{background:#2ee59d22;border-color:var(--gr);color:var(--gr)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+#go{width:100%;margin-top:10px;font-size:15px}
+.ach{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.ach div{aspect-ratio:1;display:grid;place-items:center;font-size:20px;background:var(--panel2);border-radius:9px;filter:grayscale(1);opacity:.3;cursor:help}
+.ach div.got{filter:none;opacity:1;box-shadow:0 0 10px #ffd16655;border:1px solid #ffd16688}
+#overlay{position:fixed;inset:0;background:#04060bcc;backdrop-filter:blur(5px);display:none;place-items:center;z-index:50;padding:14px;overflow:auto}
+#overlay.show{display:grid}
+.modal{width:min(560px,100%);background:linear-gradient(180deg,#171f31,#0f1522);border:1px solid #2a3750;border-radius:20px;padding:26px;text-align:center;animation:pop .35s cubic-bezier(.2,1.4,.4,1);box-shadow:0 30px 80px #000a}
+.modal.bad{border-color:#ff4d6d99;box-shadow:0 0 60px #ff4d6d30}.modal.good{border-color:#2ee59d88;box-shadow:0 0 60px #2ee59d28}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.m-emoji{font-size:58px;line-height:1.1}
+.modal h2{margin:6px 0 8px;font-size:24px}
+.m-body{color:#b6c1d6;text-align:left}
+.m-btns{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}.m-btns .btn{flex:1;min-width:140px}
+.m-btns .btn small{display:block;font-weight:500;opacity:.75;margin-top:2px}
+.opt{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0 14px}
+.opt .chip{flex:0 0 auto;padding:7px 14px}
+.rules{padding-left:18px;margin:10px 0;font-size:13px}.rules li{margin:5px 0}
+.big{font-family:var(--mono);font-size:34px;font-weight:800;color:var(--gold);text-align:center;margin:6px 0}
+.rank{font-size:20px;font-weight:800;text-align:center;color:var(--or)}
+#endChart{width:100%;height:150px;display:block;margin:10px 0;background:var(--panel2);border-radius:10px}
+#toasts{position:fixed;top:14px;right:14px;z-index:60;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:#1c2438;border:1px solid var(--gold);border-radius:12px;padding:10px 14px;box-shadow:0 8px 30px #000a;animation:slide .4s,out .5s 3.4s forwards;max-width:300px}
+.toast b{color:var(--gold)}
+@keyframes slide{from{transform:translateX(120%)}}@keyframes out{to{opacity:0;transform:translateY(-10px)}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:40}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:39;opacity:0}
+#flash.red{animation:fl .8s;background:radial-gradient(circle,transparent 30%,#ff1744aa)}
+#flash.green{animation:fl .8s;background:radial-gradient(circle,transparent 30%,#00e676aa)}
+@keyframes fl{0%{opacity:1}100%{opacity:0}}
+@media(max-width:940px){main{grid-template-columns:1fr}header{flex-wrap:wrap}.prog{order:5;flex-basis:100%}}
+
+#app{position:relative;z-index:1}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+body::before,body::after{content:'';position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.4s;z-index:0}
+body::before{background:radial-gradient(900px 500px at 50% 110%,#00e67644,transparent 70%)}
+body::after{background:radial-gradient(900px 500px at 50% 110%,#ff174444,transparent 70%)}
+body.bull::before{opacity:1}body.bear::after{opacity:1}
+.mascot{display:flex;flex-direction:column;align-items:center;width:150px;flex-shrink:0}
+#bubble{background:#fff;color:#111;border-radius:12px;padding:6px 10px;font-size:12px;font-weight:800;position:relative;margin-bottom:10px;text-align:center;line-height:1.25}
+#bubble::after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
+#bubble small{display:block;font-weight:600;color:#555;margin-top:2px}
+#mface{font-size:58px;line-height:1;filter:drop-shadow(0 6px 10px #0008)}
+#mface.moon{animation:hop .6s infinite alternate}
+#mface.rekt{animation:wob .25s infinite}
+#mface.meh{animation:bob 2.4s infinite ease-in-out}
+@keyframes hop{to{transform:translateY(-14px) rotate(8deg) scale(1.08)}}
+@keyframes wob{0%{transform:rotate(-8deg) translateX(-3px)}100%{transform:rotate(8deg) translateX(3px)}}
+@keyframes bob{50%{transform:translateY(5px)}}
+#banner{position:fixed;left:0;right:0;top:34%;text-align:center;pointer-events:none;z-index:45;opacity:0}
+#banner.show{animation:bn 1.9s}
+#banner{padding:0 10px}#banner b{display:block;font-size:clamp(30px,8.5vw,120px);font-weight:900;letter-spacing:-2px;line-height:1;text-shadow:0 0 40px currentColor,0 6px 0 #0008;-webkit-text-stroke:2px #0006}
+#banner span{display:block;font-size:clamp(16px,2.6vw,28px);font-weight:800;color:#fff;margin-top:8px;text-shadow:0 2px 8px #000}
+#banner.g b{color:var(--gr)}#banner.r b{color:var(--rd)}#banner.y b{color:var(--gold)}
+@keyframes bn{0%{opacity:0;transform:scale(.3) rotate(-6deg)}14%{opacity:1;transform:scale(1.15) rotate(2deg)}24%{transform:scale(1) rotate(0)}82%{opacity:1}100%{opacity:0;transform:scale(1.35)}}
+#feed .tw{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff0d;animation:tin .4s}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}}
+#feed .av{font-size:26px;width:38px;height:38px;display:grid;place-items:center;background:var(--panel2);border-radius:50%;flex-shrink:0}
+#feed b{font-size:13px}#feed .t{font-size:13px;color:#cfd8ea}
+#feed .m{font-size:11px;color:var(--mut);margin-top:2px}
+.seedrow{display:flex;gap:8px;justify-content:center;align-items:center;margin:6px 0 4px}
+.seedrow input{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px;text-align:center;font:14px var(--mono);width:170px}
+.hero{font-size:64px;font-weight:900;letter-spacing:-2px;line-height:1;background:linear-gradient(180deg,#ffd166,#f7931a 60%,#b3560a);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 22px #f7931a66);margin:6px 0 2px}
+.cardimg{width:100%;border-radius:14px;display:block;box-shadow:0 10px 40px #000a}
+details{text-align:left;margin:8px 0;background:var(--panel2);border-radius:10px;padding:8px 12px}summary{cursor:pointer;font-weight:700;color:var(--or)}
+.tab.on.degen{background:#b06cff22;border-color:#b06cff;color:#d3a8ff}
+.seg{display:flex;gap:6px;margin:6px 0}
+#tgtRow{margin:4px 0 8px;font-size:12px}
+.bar{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--bl),var(--gr));transition:width .6s}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas><div id="banner"></div>
+<div id="app">
+  <header>
+    <div class="logo"><span class="b">₿</span>HODL <em>QUEST</em></div>
+    <div class="date" id="dateLbl">—</div><div class="mini" id="seedLbl" title="Same code = same market. Share it!"></div>
+    <div class="prog"><div id="progBar"></div><span id="progTxt"></span></div>
+    <button class="ibtn" id="btnHelp" title="How to play">?</button>
+    <button class="ibtn" id="btnSound" title="Sound">🔊</button>
+  </header>
+  <main>
+    <section class="left">
+      <div class="card">
+        <div class="pricebar">
+          <div><div class="mini">BITCOIN / USD</div><div id="price">$0</div></div>
+          <span class="chg fl" id="chg">—</span>
+          <div class="mini">All-time high<b id="ath">—</b></div>
+          <div class="mini">Cycle low<b id="low">—</b></div>
+          <div class="tgl">
+            <button id="tCan" class="on">Candles</button><button id="tLog">Log</button><button id="tSma" class="on">SMA 6</button><button id="tEv" class="on">Events</button>
+          </div>
+        </div>
+        <div class="chartwrap"><canvas id="chart"></canvas><div id="tip"></div></div>
+      </div>
+      <div class="card news neutral" id="news">
+        <div id="newsE">₿</div>
+        <div style="flex:1;min-width:0"><div id="newsT">Welcome</div><div id="newsX"></div><div id="newsM"></div></div>
+        <div class="mascot"><div id="bubble">gm</div><div id="mface" class="meh">🦍</div></div>
+      </div>
+      <div class="card"><h3>🐦 Crypto Feed <span class="mini">fictional degens</span></h3><div id="feed"></div></div>
+      <div class="card"><h3>📜 Journal</h3><div id="journal"></div></div>
+    </section>
+    <aside class="right">
+      <div class="card">
+        <h3>Portfolio <span id="vsHold"></span></h3>
+        <div class="nw" id="nw">$1,000</div><div id="tgtRow" class="mini"></div>
+        <canvas id="spark"></canvas>
+        <div class="row"><span>💵 Cash</span><b id="cash">—</b></div>
+        <div class="row"><span>₿ Bitcoin</span><b id="btc">—</b></div>
+        <div class="row"><span>Value of BTC</span><b id="btcV">—</b></div>
+        <div class="row"><span>Avg buy price</span><b id="avg">—</b></div>
+        <div class="row"><span>Unrealized P/L</span><b id="upl">—</b></div>
+        <div class="row"><span>⛏️ Mining rigs</span><b id="rigs">0</b></div>
+        <div class="row"><span>🎰 Degen position</span><b id="degRow">—</b></div>
+        <div class="row"><span>🧾 Tax paid so far</span><b id="tax">$0</b></div>
+      </div>
+      <div class="card">
+        <h3>Fear &amp; Greed</h3>
+        <div class="gwrap"><div class="gauge"><div id="needle"></div></div><div id="fgv">50</div><div id="fgl">Neutral</div></div>
+        <div id="whisper"></div>
+      </div>
+      <div class="card">
+        <h3>Your move <span class="mini" id="turnInfo"></span></h3>
+        <div class="tabs">
+          <button class="tab buy" data-m="buy">🟢 Buy<small>[B]</small></button>
+          <button class="tab sell" data-m="sell">🔴 Sell<small>[S]</small></button>
+          <button class="tab hold on" data-m="hold">💎 Hold<small>[H]</small></button>
+          <button class="tab degen" data-m="degen">🎰 Degen<small>[D]</small></button>
+        </div>
+        <div id="degp" style="display:none"><div class="seg"><button class="chip on" data-side="long">📈 Long</button><button class="chip" data-side="short">📉 Short</button></div><div class="seg"><button class="chip" data-lev="2">2×</button><button class="chip on" data-lev="5">5×</button><button class="chip" data-lev="10">10×</button><button class="chip" data-lev="25">25×</button></div></div>
+        <div id="amt">
+          <div class="chips"><button class="chip" data-p="25">25%</button><button class="chip on" data-p="50">50%</button><button class="chip" data-p="75">75%</button><button class="chip" data-p="100">100%</button></div>
+          <input type="range" id="slider" min="1" max="100" value="50">
+        </div>
+        <div id="preview"></div>
+        <button class="btn pri" id="go">Confirm &amp; next month ▶</button>
+      </div>
+      <div class="card"><h3>🏆 Achievements <span id="achCount"></span></h3><div class="ach" id="ach"></div></div>
+    </aside>
+  </main>
+</div>
+<canvas id="fx"></canvas><div id="flash"></div><div id="toasts"></div>
+<div id="overlay"><div class="modal" id="modal"></div></div>
+
+<script>
+'use strict';
+/* ============ helpers ============ */
+const $=id=>document.getElementById(id);
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let mk=Math.random,lk=Math.random; // market stream (prices/events) + luck stream (outcomes)
+const gaussF=f=>{let u=0,v=0;while(!u)u=f();while(!v)v=f();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const rand=(a,b)=>a+lk()*(b-a);
+const frand=(a,b)=>a+Math.random()*(b-a);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const gauss=()=>gaussF(lk);
+const f$=(n,d)=>{const a=Math.abs(n);const dd=d!=null?d:(a>=1000?0:2);return (n<0?'-':'')+'$'+a.toLocaleString('en-US',{minimumFractionDigits:dd,maximumFractionDigits:dd})};
+const fk=n=>n>=1e6?'$'+(n/1e6).toFixed(1)+'M':n>=1e4?'$'+(n/1e3).toFixed(0)+'k':n>=1e3?'$'+(n/1e3).toFixed(1)+'k':'$'+n.toFixed(n<100?1:0);
+const fb=n=>n.toFixed(n>=1?4:5);
+const pc=(n,s=true)=>(n>0&&s?'+':'')+(n*100).toFixed(1)+'%';
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const START_YEAR=2015, FEE=0.005, TAX=0.15;
+const dlabel=t=>MON[t%12]+' '+(START_YEAR+Math.floor(t/12));
+const DIFF={
+  easy:{name:'Easy',vol:.85,ev:.30,salary:80,desc:'calmer markets, $80/mo'},
+  normal:{name:'Normal',vol:1,ev:.40,salary:50,desc:'the real deal, $50/mo'},
+  hard:{name:'Hard',vol:1.2,ev:.52,salary:25,desc:'wild swings, $25/mo'}
+};
+let muted=false,AC=null;
+try{muted=localStorage.getItem('hq_mute')==='1'}catch(e){}
+
+/* ============ sound ============ */
+function tone(f,t0,d,type='sine',v=.07,f2){
+  if(muted)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;
+    o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+    g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02);
+  }catch(e){}
+}
+const SND={
+  buy:()=>{tone(660,0,.1);tone(990,.09,.16)},
+  sell:()=>{tone(1319,0,.09,'triangle');tone(988,.08,.09,'triangle');tone(1319,.16,.14,'triangle')},
+  hold:()=>tone(330,0,.12,'sine',.05),
+  tick:()=>tone(260,0,.05,'square',.03),
+  crash:()=>{tone(300,0,.8,'sawtooth',.09,45);tone(150,.1,.8,'square',.05,35)},
+  pump:()=>[440,554,659,880,1108].forEach((f,i)=>tone(f,i*.07,.18,'triangle',.07)),
+  event:()=>{tone(520,0,.12);tone(780,.1,.2)},
+  ach:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,i*.08,.2,'triangle',.07)),
+  bad:()=>{tone(200,0,.3,'sawtooth',.07,100)},
+  win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.12,.3,'triangle',.08))
+};
+const sfx=n=>{try{SND[n]()}catch(e){}};
+
+/* ============ events ============ */
+const MKT=[
+ {id:'mtgox',e:'🏦',t:'Giant exchange collapses',x:'The biggest Bitcoin exchange vanishes with customers\' coins. Panic everywhere.',s:[-50,-33],reg:'bear',tone:'bad'},
+ {id:'china',e:'🇨🇳',t:'China bans crypto trading',x:'Exchanges shut down overnight. Traders rush for the exits.',s:[-35,-20],reg:'bear',tone:'bad'},
+ {id:'covid',e:'🦠',t:'Global pandemic panic',x:'Every market on Earth dumps at once — even "digital gold".',s:[-45,-30],reg:'crab',tone:'bad'},
+ {id:'luna',e:'🌑',t:'Stablecoin death spiral',x:'A "stable" coin loses its peg and drags the whole market down.',s:[-40,-25],reg:'bear',tone:'bad'},
+ {id:'ftx',e:'💥',t:'Mega-exchange implodes',x:'Fraud revealed. Customer funds are gone. Trust evaporates.',s:[-30,-18],reg:'bear',tone:'bad'},
+ {id:'fed',e:'🏛️',t:'Central bank hikes rates hard',x:'Risk assets bleed as cheap money disappears.',s:[-20,-10],reg:'bear',tone:'bad'},
+ {id:'sec',e:'⚖️',t:'Regulators sue major exchanges',x:'Lawsuits fly. Nobody knows which coins are "legal".',s:[-18,-9],reg:'crab',tone:'bad'},
+ {id:'elonbad',e:'🐦',t:'Tech mogul: "No more Bitcoin — energy!"',x:'One tweet, billions wiped from the market.',s:[-22,-12],reg:'crab',tone:'bad'},
+ {id:'hack',e:'🕵️',t:'Huge exchange hack',x:'Hackers drain 100,000 BTC. The thieves are still at large.',s:[-22,-12],reg:'crab',tone:'bad'},
+ {id:'fork',e:'🍴',t:'Community civil war: chain split',x:'Devs, miners and users fight over the rules. Chaos.',s:[-18,-9],reg:'crab',tone:'bad'},
+ {id:'whale',e:'🐋',t:'Ancient whale wakes up',x:'A wallet dormant for 9 years moves 50,000 BTC to an exchange.',s:[-15,-7],reg:'crab',tone:'bad'},
+ {id:'miningban',e:'⛏️',t:'Major country bans mining',x:'Hashrate plummets as miners scramble abroad.',s:[-18,-9],reg:'crab',tone:'bad'},
+ {id:'tether',e:'💵',t:'Stablecoin reserves FUD',x:'"Are they really backed?" trends worldwide.',s:[-14,-7],reg:'crab',tone:'bad'},
+ {id:'quantum',e:'🧪',t:'Quantum computer scare',x:'Scary headlines, zero actual danger. The market panics anyway.',s:[-12,-5],reg:'crab',tone:'bad'},
+ {id:'liq',e:'🔻',t:'Leverage liquidation cascade',x:'Over-leveraged traders get wiped out; selling feeds on itself.',s:[-25,-14],reg:'crab',tone:'bad'},
+ {id:'seize',e:'🚓',t:'Government seizes darknet coins',x:'A mountain of seized BTC could hit the market.',s:[-12,-6],reg:'crab',tone:'bad'},
+ {id:'etf',e:'📈',t:'Spot Bitcoin ETF approved!',x:'Wall Street gets easy access. The floodgates open.',s:[20,36],reg:'bull',tone:'good'},
+ {id:'elongood',e:'🐦',t:'Famous CEO tweets "Bitcoin!" & buys billions',x:'Retail FOMO goes vertical.',s:[18,33],reg:'bull',tone:'good'},
+ {id:'salvador',e:'🇸🇻',t:'A country makes Bitcoin legal tender',x:'First nation to go all in. Others are watching.',s:[8,16],reg:'bull',tone:'good'},
+ {id:'paypal',e:'💳',t:'Payments giant lets 400M users buy BTC',x:'Your grandma is asking about Bitcoin now.',s:[10,19],reg:'bull',tone:'good'},
+ {id:'micro',e:'🏢',t:'Public company puts treasury into BTC',x:'A CEO bets the company on Bitcoin. Copycats follow.',s:[10,20],reg:'bull',tone:'good'},
+ {id:'printer',e:'🖨️',t:'Money printer goes BRRR',x:'Inflation hits record highs. People hunt for hard assets.',s:[12,23],reg:'bull',tone:'good'},
+ {id:'banks',e:'🏦',t:'Bank crisis: depositors flee',x:'Banks wobble and Bitcoin looks like a lifeboat.',s:[12,21],reg:'bull',tone:'good'},
+ {id:'reserve',e:'🏛️',t:'Government announces BTC reserve',x:'Nations start stacking sats like gold.',s:[18,31],reg:'bull',tone:'good'},
+ {id:'squeeze',e:'🚀',t:'Massive short squeeze',x:'Bears get liquidated as price rips higher.',s:[15,28],reg:'bull',tone:'good'},
+ {id:'ln',e:'⚡',t:'Lightning payments boom',x:'Instant, nearly free payments go mainstream.',s:[6,13],reg:'bull',tone:'good'},
+ {id:'celeb',e:'🌟',t:'Celebrity: "I put my mom into Bitcoin"',x:'Contrarian indicator or the real thing?',s:[5,12],reg:'bull',tone:'good'},
+ {id:'pizza',e:'🍕',t:'Pizza Day buzz',x:'Memes and nostalgia lift sentiment for a bit.',s:[3,8],reg:null,tone:'good'},
+ {id:'retail',e:'🛒',t:'Retail giants accept crypto',x:'You can pay for coffee in Bitcoin now.',s:[8,15],reg:'bull',tone:'good'},
+ {id:'satoshi',e:'🧙',t:"Satoshi's wallet moves 1 BTC",x:'Dormant for 15 years. The internet loses its mind.',s:[-18,-9],reg:'crab',tone:'bad'},
+ {id:'doge',e:'🐕',t:'Dog-themed coin explodes 10,000%',x:'Your cousin is rich. Money flows into everything crypto.',s:[6,13],reg:'bull',tone:'good'},
+ {id:'laser',e:'👀',t:'Laser eyes take over social media',x:'Every profile picture is now glowing red. Peak hype.',s:[5,11],reg:'bull',tone:'good'},
+ {id:'bankrupt',e:'📉',t:'Big lender freezes withdrawals',x:'Yield platforms collapse like dominoes.',s:[-22,-12],reg:'bear',tone:'bad'}
+];
+const HALVING={id:'halving',e:'✂️',t:'HALVING! Mining rewards cut in half',x:'New supply drops by 50%. History says: supply shock incoming.',s:[5,12],reg:'bull',tone:'good'};
+
+const PERS=[
+ {id:'phish',e:'🎣',t:'Phishing attack!',when:g=>g.cash>=100,run:g=>{const l=Math.floor(g.cash*rand(.15,.3));g.cash-=l;return {text:`A fake "support" email drained ${f$(l)} from your account. Lesson learned.`,tone:'bad'}}},
+ {id:'lostkey',e:'💾',t:'Lost an old hard drive',when:g=>g.btc*price()>=100,run:g=>{const p=rand(.08,.2),l=g.btc*p;g.btc-=l;g.basis*=(1-p);return {text:`The drive with your keys is in a landfill. ${fb(l)} BTC gone forever (${pc(-p,false)} of your stack).`,tone:'bad'}}},
+ {id:'oldwallet',e:'🪙',t:'Found an old wallet!',when:()=>true,run:g=>{const v=rand(80,250),b=v/price();g.btc+=b;g.basis+=v;return {text:`A forgotten wallet had ${fb(b)} BTC (~${f$(v)}). Free sats!`,tone:'good'}}},
+ {id:'gift',e:'🎁',t:'Birthday money',when:()=>true,run:g=>{const v=Math.round(rand(100,300));g.cash+=v;g.deposited+=v;return {text:`Grandma sent ${f$(v)}. Spend it wisely (or don't).`,tone:'good'}}},
+ {id:'bonus',e:'💼',t:'Work bonus',when:()=>true,run:g=>{const v=Math.round(rand(150,400));g.cash+=v;g.deposited+=v;return {text:`Your boss gave you a ${f$(v)} bonus.`,tone:'good'}}},
+ {id:'repair',e:'🔧',t:'Car breaks down',when:()=>true,run:g=>{const v=Math.round(rand(100,250));pay(v);g.deposited-=0;return {text:`Emergency repair: ${f$(v)}. Paid from cash — or by selling some BTC if you're short.`,tone:'bad'}}}
+];
+
+const CHO=[
+ {id:'moon',e:'🌙',t:'"Guaranteed 100x" altcoin tip',x:'A coworker swears by a tiny new coin. His cousin\'s dog is the CTO.',when:g=>g.cash>=100,
+  opts:[{l:'🚀 Ape in',d:'25% of your cash',run:g=>{const s=Math.floor(g.cash*.25);g.cash-=s;const r=lk();
+     if(r<.6){g.rugs++;unlock('rug');return {text:`RUG PULL. The dev vanished. −${f$(s)}.`,tone:'bad'}}
+     if(r<.85){g.cash+=s*1.4;return {text:`Small pump: ${f$(s)} → ${f$(s*1.4)}.`,tone:'good'}}
+     g.cash+=s*4;unlock('moonshot');return {text:`IT MOONED! ${f$(s)} → ${f$(s*4)}!`,tone:'good'}}},
+   {l:'🙅 Ignore it',d:'Safe',run:()=>({text:'You ignored the hype. Boring, but your money is intact.',tone:'neutral'})}]},
+ {id:'rumor',e:'🚨',t:'Rumor: your exchange is insolvent!',x:'Twitter says withdrawals are "delayed". It could be FUD… or the real thing.',when:g=>g.btc*price()>=100,
+  opts:[{l:'🔐 Withdraw to cold wallet',d:'2% of your BTC in fees',run:g=>{const fee=g.btc*.02;g.btc-=fee;g.basis*=.98;
+     if(lk()<.4){g.dodged=true;unlock('dodge');return {text:'It was real! The exchange froze withdrawals a day later. You dodged a bullet.',tone:'good'}}
+     return {text:`False alarm. You paid ${fb(fee)} BTC in fees for peace of mind.`,tone:'neutral'}}},
+   {l:'😎 Stay calm & HODL',d:'Risky',run:g=>{
+     if(lk()<.4){const l=g.btc*.8;g.btc-=l;g.basis*=.2;return {text:`It was real. The exchange froze. You lost ${fb(l)} BTC (80% of your stack).`,tone:'bad'}}
+     return {text:'False alarm. Nothing happened. Your nerves of steel paid off.',tone:'good'}}}]},
+ {id:'rig',e:'⛏️',t:'Used mining rig for sale: $300',x:'Yields ~6% of its price per month in BTC for 18 months. If price holds, it pays for itself.',when:g=>g.cash>=300,
+  opts:[{l:'🛠️ Buy the rig',d:'−$300',run:g=>{g.cash-=300;g.rigs.push({btc:300*.06/price(),left:18});unlock('pickaxe');return {text:'Rig installed. It will mint a trickle of BTC for 18 months.',tone:'good'}}},
+   {l:'🙅 Pass',d:'Keep cash',run:()=>({text:'You passed on the rig.',tone:'neutral'})}]},
+ {id:'conf',e:'🎤',t:'Bitcoin conference — $150 ticket',x:'Rub shoulders with insiders. Someone might whisper where the market is headed.',when:g=>g.cash>=150,
+  opts:[{l:'🎟️ Buy ticket',d:'−$150 · get a whisper',run:g=>{g.cash-=150;g.wantWhisper=true;return {text:'You met a guy who "knows a guy". Check the whisper in the Fear & Greed panel.',tone:'good'}}},
+   {l:'🙅 Skip',d:'Keep cash',run:()=>({text:'You stayed home.',tone:'neutral'})}]}
+];
+
+const ACH={
+ first:['🌱','First Sats','Buy your first Bitcoin'],
+ profit:['💰','In the Green','Sell for a profit'],
+ bottom:['🎯','Bottom Buyer','Buy right before a +40% month'],
+ top:['🏔️','Top Seller','Sell right before a −30% month'],
+ diamond:['💎','Diamond Hands','Hold through a −30% month with $300+ in BTC'],
+ vet:['🪖','Crash Veteran','Live through 3 crashes of 25%+'],
+ rug:['🧻','Rugged','Lose money to a rug pull'],
+ moonshot:['🌙','Moonshot','Hit a 4x on a shitcoin'],
+ dodge:['🛡️','Dodged a Bullet','Escape an exchange collapse'],
+ pickaxe:['⛏️','Pickaxe','Buy a mining rig'],
+ taxman:['🧾','Death & Taxes','Pay capital gains tax'],
+ tenx:['🔟','Ten Bagger','Net worth hits $10k'],
+ six:['🤑','Six Figures','Net worth hits $100k'],
+ mill:['🦄','Millionaire','Net worth hits $1M'],
+ rekt:['☠️','Rekt','Net worth falls under $500'],
+ hodl:['🏅','Beat the HODLer','Be ahead of Auto-HODL after 3+ years'],
+ degen:['🎰','Degen','Open a leveraged position'],
+ liq:['🔥','Liquidated','Get wicked out of a leveraged trade'],
+ yolo:['🎲','YOLO Winner','3x your stake on one leveraged trade'],
+ friend:['🎯','Friend Slayer',"Beat a friend's score"]
+};
+function unlock(id){
+  if(!G||G.ach.has(id))return;
+  G.ach.add(id);const a=ACH[id];
+  const t=document.createElement('div');t.className='toast';t.innerHTML=`<b>🏆 ${a[0]} ${a[1]}</b><br><span class="mini">${a[2]}</span>`;
+  $('toasts').appendChild(t);setTimeout(()=>t.remove(),4000);
+  sfx('ach');renderAch();
+}
+
+/* ============ game state ============ */
+let G=null;
+const price=()=>G.prices[G.prices.length-1];
+const liqPx=d=>d.side==='long'?d.entry*(1-1/d.lev):d.entry*(1+1/d.lev);
+function degenEq(p){const d=G&&G.deg;if(!d)return 0;const r=p/d.entry-1;return Math.max(0,d.stake*(1+(d.side==='long'?1:-1)*d.lev*r))}
+const nw=(p)=>G.cash+G.btc*(p??price())+degenEq(p??price());
+const REG={
+  bull:{mu:.06,sg:.12,to:{bull:.85,crab:.10,bear:.05}},
+  crab:{mu:.012,sg:.08,to:{bull:.15,crab:.70,bear:.15}},
+  bear:{mu:-.035,sg:.13,to:{bull:.05,crab:.15,bear:.80}}
+};
+function newGame(dk,years,seed,target){
+  mk=mulberry(seed);lk=mulberry(seed^0x9e3779b9);
+  const D=DIFF[dk],T=years*12,p0=Math.round(180+mk()*240);
+  G={dk,D,T,years,seed,target:target||0,tpass:false,deg:null,lev:5,side:'long',stats:{buys:0,sells:0,holds:0,dip:0,fomo:0,panic:0,soldBeforePump:0,liqs:0,degen:0},candles:[null],prices:[p0],cash:1000,btc:0,basis:0,yearGain:0,taxPaid:0,deposited:1000,holdBtc:1000/p0,
+     nwHist:[1000],holdHist:[1000],regime:'crab',rigs:[],wantWhisper:false,whisper:null,events:[],trades:[],ach:new Set(),
+     log:[],cool:{},halvings:[],crashes:0,lastAction:null,fg:50,busy:false,rugs:0,anim:null,next:null,
+     mode:'hold',pct:50,yearStartNW:1000,get t(){return this.prices.length-1}};
+  for(let h=12;h<T;h+=48)G.halvings.push(h);
+  setNews('₿','Welcome to '+dlabel(0),`Bitcoin trades at ${f$(p0)}. You have $1,000 and ${years} years. History repeats itself… in random order.`,'neutral','');
+  $('journal').innerHTML='';addLog('Game started. Bitcoin = '+f$(p0));
+  $('seedLbl').textContent='🎲 #'+seed;try{location.hash='seed-'+seed}catch(e){}
+  $('feed').innerHTML='';document.body.className='';mascot(0,0,0);
+  syncDeg();prepareNext();setMode('hold');renderAll();renderAch();
+}
+function addLog(txt){G.log.unshift(txt);const d=document.createElement('div');d.innerHTML=`<span>${dlabel(G.t)}</span>${txt}`;$('journal').prepend(d)}
+
+/* ---- next month is rolled in advance (so whispers can be honest) ---- */
+function pickEvent(t,uC,uTone,uI){
+  const ok=e=>(G.cool[e.id]===undefined||t-G.cool[e.id]>20);
+  let pool;
+  if(uC<.62)pool=MKT.filter(e=>e.tone===(uTone<.42?'bad':'good')&&ok(e)).concat([]);
+  else pool=(uC<.82?PERS:CHO).filter(e=>ok(e)&&e.when(G));
+  if(uC<.62&&!pool.length)pool=MKT.filter(ok);
+  if(!pool.length)return null;
+  const ev=pool[Math.floor(uI*pool.length)];G.cool[ev.id]=t;return ev;
+}
+function prepareNext(){
+  const t=G.t+1,D=G.D,prog=t/G.T;
+  // all market-stream draws happen every month, so a seed always gives the same price path
+  const uT=mk(),gB=gaussF(mk),uE=mk(),uC=mk(),uTone=mk(),uI=mk(),uS=mk(),gS=gaussF(mk),uW=lk();
+  const tr=REG[G.regime].to;let acc=0;
+  for(const k in tr){acc+=tr[k];if(uT<=acc){G.regime=k;break}}
+  const R=REG[G.regime];
+  const mu=R.mu+(G.halvings.some(h=>t>=h&&t<h+12)?.02:0);
+  const sg=R.sg*D.vol*(1.25-.55*prog);
+  let lr=mu+sg*gB,ev=null;
+  if(G.halvings.includes(t))ev=HALVING;else if(uE<D.ev)ev=pickEvent(t,uC,uTone,uI);
+  if(ev&&ev.s){const sh=ev.s[0]+uS*(ev.s[1]-ev.s[0]);lr=Math.log(1+sh/100)+.3*sg*gS;if(ev.reg)G.regime=ev.reg}
+  G.next={lr,ev};
+  if(G.wantWhisper){G.wantWhisper=false;const truth=lr>0;G.whisper=uW<.75?truth:!truth}else G.whisper=null;
+}
+
+/* ---- money ---- */
+function buyUsd(usd){
+  usd=Math.min(usd,G.cash);if(usd<1)return null;
+  const b=usd*(1-FEE)/price();G.cash-=usd;G.btc+=b;G.basis+=usd;
+  G.trades.push({t:G.t,type:'buy'});unlock('first');return {usd,b,fee:usd*FEE};
+}
+function sellBtc(b,mark=true){
+  b=Math.min(b,G.btc);if(b<=0)return null;
+  const gross=b*price(),fee=gross*FEE,proceeds=gross-fee,frac=b/G.btc,realized=proceeds-G.basis*frac;
+  G.basis-=G.basis*frac;G.btc-=b;if(G.btc<1e-9){G.btc=0;G.basis=0}
+  G.cash+=proceeds;G.yearGain+=realized;
+  if(mark){G.trades.push({t:G.t,type:'sell'});if(realized>0)unlock('profit')}
+  return {proceeds,realized,fee,b};
+}
+function pay(amt){
+  let need=amt;const c=Math.min(G.cash,need);G.cash-=c;need-=c;
+  if(need>.01&&G.btc>0){sellBtc(Math.min(G.btc,need/(price()*(1-FEE))),false);const c2=Math.min(G.cash,need);G.cash-=c2}
+}
+
+/* ============ action flow ============ */
+async function confirmAction(){
+  if(!G||G.busy)return;
+  const p=G.pct/100,P=price(),S=G.stats;let act='hold';
+  const prevRet=G.t>0?P/G.prices[G.t-1]-1:0;
+  if(G.mode==='buy'){if(G.cash<1)return;const r=buyUsd(G.cash*p);if(r){act='buy';S.buys++;if(prevRet<=-.15)S.dip++;if(prevRet>=.2)S.fomo++;addLog(`🟢 Bought ${fb(r.b)} BTC for ${f$(r.usd)} @ ${f$(P)}`);sfx('buy')}}
+  else if(G.mode==='sell'){if(G.btc<=0)return;const r=sellBtc(G.btc*p);if(r){act='sell';S.sells++;if(prevRet<=-.15)S.panic++;addLog(`🔴 Sold ${fb(r.b)} BTC for ${f$(r.proceeds)} (${r.realized>=0?'+':''}${f$(r.realized)} realized)`);sfx('sell')}}
+  else if(G.mode==='degen'){
+    if(G.deg){const d=G.deg,eq=degenEq(P),fee=Math.min(eq,eq*d.lev*.0025),pr=eq-fee;G.cash+=pr;G.yearGain+=pr-d.gross;
+      addLog(`🎰 Closed ${d.lev}× ${d.side}: ${pr>=d.gross?'+':''}${f$(pr-d.gross)}`);if(pr>=d.gross*3)unlock('yolo');G.deg=null;act='degen';sfx(pr>=d.gross?'sell':'bad')}
+    else{if(G.cash<1)return;const gross=G.cash*p,fee=Math.min(gross*.5,gross*G.lev*.0025);G.cash-=gross;
+      G.deg={side:G.side,lev:G.lev,entry:P,stake:gross-fee,gross};S.degen++;unlock('degen');act='degen';
+      addLog(`🎰 Opened ${G.lev}× ${G.side} with ${f$(gross)} (exposure ${f$(gross*G.lev)}). Liq @ ${f$(liqPx(G.deg))}`);sfx('event')}
+  }
+  else{S.holds++;addLog('💎 Held. Waited for the next month.');sfx('hold')}
+  G.lastAction=act;G.holdValBefore=G.btc*P;
+  await advance();
+}
+function makePath(a,b,n=46){
+  const R=Math.log(b/a),W=[0];for(let i=1;i<=n;i++)W.push(W[i-1]+gaussF(Math.random)*.018);
+  const out=[];for(let k=0;k<=n;k++)out.push(a*Math.exp(R*k/n+(W[k]-k/n*W[n])));
+  out[n]=b;return out;
+}
+async function advance(){
+  G.busy=true;renderControls();sfx('tick');
+  const {lr,ev}=G.next,from=price(),to=clamp(from*Math.exp(lr),15,5e7);
+  const path=makePath(from,to);G.pendingCandle={o:from,c:to,h:Math.max(...path),l:Math.min(...path)};
+  await new Promise(res=>{G.anim={path,start:performance.now(),dur:1150,cur:from,from,res}});
+  await arrive(ev,from,to);
+}
+const NEUT=['Markets drift as traders wait for a catalyst.','A quiet month. Whales sip coffee.','Volume dries up. Everyone is "waiting for the breakout".','Sideways action. Charts get drawn, nothing happens.'];
+const UPF=['Green candles all month. Optimism creeps in.','Bulls take control. Twitter is insufferable.','Steady buying pressure lifts prices.'];
+const DNF=['Sellers in control. Red candles everywhere.','Bad vibes in the group chat. Dip or doom?','Weak hands exit. Charts look ugly.'];
+function setNews(e,t,x,tone,m){$('newsE').textContent=e;$('newsT').textContent=t;$('newsX').textContent=x;$('news').className='card news '+tone;$('newsM').innerHTML=m||''}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+async function arrive(ev,from,to){
+  const prevATH=Math.max(...G.prices);G.prices.push(to);G.candles.push(G.pendingCandle);const t=G.t,ret=to/from-1;
+  if(G.lastAction==='sell'&&ret>=.2)G.stats.soldBeforePump++;
+  if(G.deg){const d=G.deg,c=G.pendingCandle;
+    if(d.side==='long'?c.l<=d.entry*(1-1/d.lev):c.h>=d.entry*(1+1/d.lev)){
+      G.yearGain-=d.gross;G.stats.liqs++;G.deg=null;unlock('liq');
+      banner('☠️ LIQUIDATED',`your ${d.lev}× ${d.side} got wicked out · −${f$(d.gross)}`,'r');fxFlash('red');burst('crash');shake();sfx('crash');
+      addLog(`☠️ LIQUIDATED: ${d.lev}× ${d.side} wiped out (−${f$(d.gross)})`)}}
+  // income
+  const sal=G.D.salary;G.cash+=sal;G.deposited+=sal;G.holdBtc+=sal/to;
+  let rigTxt='';
+  G.rigs=G.rigs.filter(r=>{G.btc+=r.btc;G.basis+=r.btc*to*0;r.left--;return r.left>0});
+  if(G.rigs.length||false)rigTxt=` ⛏️ rigs mined BTC.`;
+  const retm=`<span class="${ret>=0?'up':'dn'} chg">${pc(ret)} this month</span> &nbsp; <span class="mini">+${f$(sal)} salary received${rigTxt}</span>`;
+  // flavour
+  if(ev){G.events.push({t,e:ev.e,title:ev.t,tone:ev.tone||'neutral'});}
+  if(ev&&ev.s){setNews(ev.e,ev.t,ev.x,ev.tone,retm);addLog(`${ev.e} ${ev.t} (${pc(ret)})`);sfx('event')}
+  else if(ev&&ev.run){const res=ev.run(G);setNews(ev.e,ev.t,res.text,res.tone,retm);addLog(`${ev.e} ${res.text}`);sfx(res.tone==='bad'?'bad':'event')}
+  else if(ev&&ev.opts){setNews(ev.e,ev.t,ev.x,'neutral',retm);}
+  else setNews(ret>.04?'🟢':ret<-.04?'🔴':'😴',ret>.04?'Bulls on parade':ret<-.04?'Bears feast':'Quiet month',pick(ret>.04?UPF:ret<-.04?DNF:NEUT),ret>.04?'good':ret<-.04?'bad':'neutral',retm);
+  // fx
+  if(ret<=-.2){fxFlash('red');burst('crash');shake();sfx('crash');banner('💀 REKT',pc(ret)+' in one month','r')}else if(ret>=.2){fxFlash('green');burst('pump');sfx('pump');banner('🚀 TO THE MOON',pc(ret)+' in one month','g')}
+  if(to>prevATH*1.001&&t>6){banner('🏔️ NEW ALL-TIME HIGH',f$(to),'y')}
+  document.body.className=ret>.06?'bull':ret<-.06?'bear':'';
+  mascot(ret,G.btc*(to-from),G.btc*from);
+  tweets(ret,ev,to);
+  // stats
+  if(ret<=-.25){G.crashes++;if(G.crashes>=3)unlock('vet')}
+  if(G.lastAction==='buy'&&ret>=.4)unlock('bottom');
+  if(G.lastAction==='sell'&&ret<=-.3)unlock('top');
+  if(G.lastAction==='hold'&&ret<=-.3&&(G.holdValBefore||0)>=300)unlock('diamond');
+  // fear & greed
+  const p3=G.prices[Math.max(0,t-3)];G.fg=Math.round(clamp(50+(to/p3-1)*90+gauss()*7,2,98));
+  G.nwHist.push(nw());G.holdHist.push(G.holdBtc*to);
+  renderAll();
+  // choice event
+  if(ev&&ev.opts){
+    const i=await modal({emoji:ev.e,title:ev.t,body:`<p>${ev.x}</p>`,buttons:ev.opts.map((o,k)=>({label:`${o.l}<small>${o.d}</small>`,cls:k===0?'pri':''}))});
+    const res=ev.opts[i].run(G);
+    setNews(ev.e,ev.t,res.text,res.tone,retm);addLog(`${ev.e} ${res.text}`);sfx(res.tone==='bad'?'bad':res.tone==='good'?'ach':'hold');
+    if(res.tone==='bad')fxFlash('red');if(res.tone==='good'&&ev.id==='moon')burst('win');
+    G.nwHist[G.nwHist.length-1]=nw();renderAll();
+  }
+  // year-end tax
+  if(t%12===11){
+    const gain=Math.max(0,G.yearGain),tax=gain*TAX;
+    const start=G.yearStartNW,before=nw();
+    if(tax>0){pay(tax);G.taxPaid+=tax;unlock('taxman')}
+    G.nwHist[G.nwHist.length-1]=nw();
+    const y=START_YEAR+Math.floor(t/12);
+    renderAll();
+    if(t<G.T){
+      await modal({emoji:'🧾',title:`Year ${y} report`,body:`<div class="row"><span>Net worth</span><b>${f$(nw())}</b></div>
+        <div class="row"><span>Realized gains this year</span><b>${f$(G.yearGain)}</b></div>
+        <div class="row"><span>Capital-gains tax (${TAX*100}%)</span><b>${f$(-tax)}</b></div>
+        <div class="row"><span>Bitcoin price</span><b>${f$(to)}</b></div>
+        <div class="row"><span>Auto-HODL bot would have</span><b>${f$(G.holdBtc*to)}</b></div>
+        <p class="mini" style="text-align:center">${tax>0?'The taxman always gets his cut — realized gains only. Unsold BTC is untaxed.':'No realized gains = no tax. Patience pays.'}</p>`,buttons:[{label:`Start ${y+1} ▶`,cls:'pri'}]});
+    }
+    G.yearGain=0;G.yearStartNW=nw();
+  }
+  // achievements
+  const n=nw();
+  if(G.target&&!G.tpass&&n>=G.target){G.tpass=true;banner('🎯 FRIEND BEATEN',`You passed ${f$(G.target)}`,'y')}
+  G.mile=G.mile||0;[2000,5000,10000,25000,50000,100000,500000,1000000].forEach(m=>{if(n>=m&&G.mile<m){G.mile=m;banner('💸 '+fk(m)+' CLUB','Net worth milestone','y')}});
+  if(n>=10000)unlock('tenx');if(n>=1e5)unlock('six');if(n>=1e6)unlock('mill');if(n<500)unlock('rekt');
+  if(t>=36&&n>G.holdBtc*to)unlock('hodl');
+  renderAll();
+  if(t>=G.T){await endGame();return}
+  prepareNext();G.busy=false;renderAll();
+}
+
+/* ============ rendering ============ */
+function setMode(m){
+  G.mode=m;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  $('amt').style.display=m==='hold'?'none':'block';renderPreview();renderControls();
+}
+function renderPreview(){
+  if(!G)return;const p=G.pct/100,P=price();let h='';
+  if(G.mode==='buy'){const u=G.cash*p;h=G.cash<1?'No cash to spend.':`Spend <b>${f$(u)}</b><br>Fee ${f$(u*FEE)} (0.5%)<br>Get <b>${fb(u*(1-FEE)/P)} BTC</b> @ ${f$(P)}`}
+  else if(G.mode==='sell'){const b=G.btc*p,g=b*P*(1-FEE),rl=g-G.basis*p;h=G.btc<=0?'You hold no Bitcoin.':`Sell <b>${fb(b)} BTC</b><br>Receive <b>${f$(g)}</b> (fee ${f$(b*P*FEE)})<br><span class="${rl>=0?'up':'dn'}">${rl>=0?'Profit':'Loss'} ${f$(rl)} ${rl>0?'· taxable':''}</span>`}
+  else if(G.mode==='degen')h=degPreview();
+  else h=`Do nothing this month.<br>Your <b>${fb(G.btc)} BTC</b> rides the market.<br><span class="mini">Sometimes the best trade is no trade.</span>`;
+  $('preview').innerHTML=h;
+}
+function degPreview(){
+  const P=price();
+  if(G.deg){const d=G.deg,eq=degenEq(P),pl=eq-d.gross;return `<b>${d.side==='long'?'📈 LONG':'📉 SHORT'} ${d.lev}×</b> from ${f$(d.entry)}<br>Equity <b>${f$(eq)}</b> <span class="${pl>=0?'up':'dn'}">(${pl>=0?'+':''}${f$(pl)})</span><br>☠️ Liquidation at <b>${f$(liqPx(d))}</b>`}
+  if(G.cash<1)return 'No cash to stake.';
+  const stake=G.cash*G.pct/100,n=stake*G.lev,fee=n*.0025,lp=liqPx({side:G.side,lev:G.lev,entry:P});
+  return `Stake <b>${f$(stake)}</b> × ${G.lev} = <b>${f$(n)}</b> exposure<br>Fee ${f$(fee)} · profits if price ${G.side==='long'?'↑':'↓'}<br>☠️ Liquidated at <b>${f$(lp)}</b> (${pc(lp/P-1,false)}) — even on a wick!`;
+}
+function syncDeg(){
+  document.querySelectorAll('[data-side]').forEach(c=>c.classList.toggle('on',c.dataset.side===G.side));
+  document.querySelectorAll('[data-lev]').forEach(c=>c.classList.toggle('on',+c.dataset.lev===G.lev));
+}
+function renderControls(){
+  $('amt').style.display=(G.mode==='buy'||G.mode==='sell'||(G.mode==='degen'&&!G.deg))?'block':'none';
+  $('degp').style.display=(G.mode==='degen'&&!G.deg)?'block':'none';
+  const dis=G.busy||(G.mode==='degen'&&!G.deg&&G.cash<1)||(G.mode==='buy'&&G.cash<1)||(G.mode==='sell'&&G.btc<=0);
+  $('go').disabled=dis;
+  $('go').innerHTML=G.busy?'⏳ Markets moving…':G.mode==='buy'?'🟢 Buy &amp; next month ▶':G.mode==='sell'?'🔴 Sell &amp; next month ▶':G.mode==='degen'?(G.deg?'🎰 Close position &amp; next ▶':'🎰 Open position &amp; next ▶'):'💎 Hold &amp; next month ▶';
+  document.querySelectorAll('.tab,#amt .chip,#degp .chip').forEach(b=>b.disabled=G.busy);$('slider').disabled=G.busy;
+}
+function renderAch(){
+  if(!G)return;
+  $('ach').innerHTML=Object.keys(ACH).map(k=>`<div class="${G.ach.has(k)?'got':''}" title="${ACH[k][1]} — ${ACH[k][2]}">${ACH[k][0]}</div>`).join('');
+  $('achCount').textContent=G.ach.size+'/'+Object.keys(ACH).length;
+}
+function renderLive(p){
+  const a=G.anim;$('price').textContent=f$(p);
+  const r=p/a.from-1;const c=$('chg');c.textContent=pc(r);c.className='chg '+(r>.001?'up':r<-.001?'dn':'fl');
+  $('nw').textContent=f$(nw(p));
+}
+function renderAll(){
+  if(!G)return;const P=price(),t=G.t;
+  $('dateLbl').textContent=dlabel(t);
+  $('progBar').style.width=(t/G.T*100)+'%';$('progTxt').textContent=`Month ${t} / ${G.T}  ·  ${Math.max(0,G.T-t)} left`;
+  $('turnInfo').textContent=t>=G.T-1?'FINAL MONTH!':'';
+  $('price').textContent=f$(P);
+  const prev=G.prices[t-1],r=prev?P/prev-1:0;const c=$('chg');c.textContent=prev?pc(r):'—';c.className='chg '+(r>.001?'up':r<-.001?'dn':'fl');
+  $('ath').textContent=f$(Math.max(...G.prices));$('low').textContent=f$(Math.min(...G.prices));
+  const n=nw(),h=G.holdBtc*P;
+  $('nw').textContent=f$(n);
+  $('vsHold').innerHTML=`<span class="${n>=h?'up':'dn'} chg" title="Auto-HODL bot: invests everything instantly and never sells">${n>=h?'▲':'▼'} ${f$(Math.abs(n-h))} vs HODL bot</span>`;
+  $('cash').textContent=f$(G.cash);$('btc').textContent=fb(G.btc)+' ₿';$('btcV').textContent=f$(G.btc*P);
+  const avg=G.btc>0?G.basis/G.btc:0;$('avg').textContent=G.btc>0?f$(avg):'—';
+  const upl=G.btc*P-G.basis;$('upl').innerHTML=G.btc>0?`<span class="${upl>=0?'up':'dn'}">${f$(upl)} (${pc(G.basis?upl/G.basis:0)})</span>`:'—';
+  $('rigs').textContent=G.rigs.length+(G.rigs.length?` (${G.rigs[0].left} mo left)`:'');$('tax').textContent=f$(G.taxPaid);
+  // gauge
+  $('needle').style.transform=`rotate(${G.fg*1.8-90}deg)`;$('fgv').textContent=G.fg;
+  const L=G.fg<25?'😱 Extreme Fear':G.fg<45?'😨 Fear':G.fg<56?'😐 Neutral':G.fg<76?'🤑 Greed':'🔥 Extreme Greed';
+  $('fgl').textContent=L+(G.fg<25?' — "be greedy when others are fearful"':G.fg>75?' — "be fearful when others are greedy"':'');
+  const w=$('whisper');if(G.whisper!==null&&!G.busy){w.style.display='block';w.innerHTML=`🔮 Insider whisper: next month looks <b>${G.whisper?'BULLISH 📈':'BEARISH 📉'}</b> <span class="mini">(~75% reliable)</span>`}else w.style.display='none';
+  if(G.deg){const d=G.deg,eq=degenEq(P),pl=eq-d.gross;$('degRow').innerHTML=`${d.lev}× ${d.side} <span class="${pl>=0?'up':'dn'}">${pl>=0?'+':''}${f$(pl)}</span>`}else $('degRow').textContent='—';
+  $('tgtRow').innerHTML=G.target?`🎯 Friend's score to beat: <b>${f$(G.target)}</b> · you're at <b>${Math.round(n/G.target*100)}%</b><div class="bar"><i style="width:${clamp(n/G.target*100,0,100)}%"></i></div>`:'';
+  drawSpark();renderPreview();renderControls();
+}
+function drawSpark(){
+  const c=$('spark'),d=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*d;c.height=H*d;
+  const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);
+  lineChart(x,W,H,[{d:G.holdHist,c:'#5b6b88',w:1.3,dash:[3,3]},{d:G.nwHist,c:'#ffd166',w:2}],4);
+}
+function lineChart(x,W,H,series,pad=6){
+  const all=series.flatMap(s=>s.d),lo=Math.min(...all),hi=Math.max(...all),n=Math.max(...series.map(s=>s.d.length))-1||1;
+  const X=i=>pad+i/n*(W-2*pad),Y=v=>H-pad-(v-lo)/((hi-lo)||1)*(H-2*pad);
+  series.forEach(s=>{x.beginPath();s.d.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.strokeStyle=s.c;x.lineWidth=s.w;x.setLineDash(s.dash||[]);x.stroke();x.setLineDash([])});
+}
+
+/* ============ drama: mascot, banners, feed ============ */
+let bq=[],bbusy=false;
+function banner(t,sub,cls){bq.push([t,sub,cls]);if(!bbusy)nextBanner()}
+function nextBanner(){
+  const x=bq.shift();if(!x){bbusy=false;return}
+  bbusy=true;const b=$('banner');b.className='';void b.offsetWidth;b.innerHTML=`<b>${x[0]}</b><span>${x[1]||''}</span>`;b.className='show '+x[2];
+  setTimeout(nextBanner,1500);
+}
+function mascot(ret,pnl,stack){
+  let face='🦍',cap='gm. Pick a move.',cls='meh';const has=stack>0;
+  if(ret>=.2){cls='moon';if(has){face='🤑';cap=pick(['TO THE MOON!','WE ARE SO BACK','I TOLD YOU ALL'])}else{face='😭';cap=pick(['I SOLD BEFORE THE PUMP','FOMO is real','Why am I like this'])}}
+  else if(ret>=.06){cls='moon';face='😎';cap=pick(['Number go up.','Easy money. (it is not)','Green candles, green heart'])}
+  else if(ret<=-.2){cls='rekt';if(has){face='😱';cap=pick(['THIS IS FINE 🔥','Sir, this is a casino','Should have sold. Everyone knows.'])}else{face='🧠';cap=pick(['Big brain. You dodged it.','Cash is king today','Watching from the sidelines 🍿'])}}
+  else if(ret<=-.06){cls='rekt';face='😬';cap=pick(["It's just a dip… right?",'Buy high, sell low. Classic.','Zoom out. ZOOM OUT.'])}
+  else if(ret!==0){face='🥱';cap=pick(['Zzz… sideways again','Boring. Where is the drama?','Touch grass 🌱'])}
+  const sub=has&&Math.abs(pnl)>=1?`<small>your stack ${pnl>=0?'+':'−'}${f$(Math.abs(pnl))}</small>`:'';
+  $('bubble').innerHTML=cap+sub;const m=$('mface');m.textContent=face;m.className=cls;
+}
+const TW_USERS=[['🧑‍🚀','moon_goblin'],['🐻','bearish_barry'],['🤓','chart_wizard_'],['🦍','hodl_gorilla'],['👩‍💻','sats_sally'],['🤡','leverage_larry'],['📉','ngmi_nancy'],['🧙','onchain_oracle'],['🐕','much_wow_dave']];
+const TW_UP=['Told you all. Bought the dip. 🚀','Number go up technology 📈','Sold too early. Again. Pain.','Who needs a bank? 🏦❌','If you are not in yet, no worries. I will hold your bags.','My barber just asked me about Bitcoin. Top signal?','Green candles. Green everything. 💚'];
+const TW_DN=['It is over. Selling everything. (buying back tomorrow)','Bitcoin is dead. 5th time this year.','Zoom out. Zoom out. ZOOM OUT.','Down bad. Eating instant noodles 🍜','Where are all the "to the moon" guys now?','Buy the dip? Which dip. There are many.','Liquidated. Please send hopium. 🙏'];
+const TW_FL=['Crab market. Touch grass 🌱','Nothing ever happens.','Accumulating quietly… zzz','Volume is dead. Even the bots are bored.'];
+function tweets(ret,ev,to){
+  const list=[];const bull=ret>.04,bear=ret<-.04,mag=Math.abs(ret);
+  if(ev&&ev.t)list.push({u:['📰','breaking_wire'],t:'BREAKING: '+ev.t,likes:Math.round(800+mag*20000)});
+  const n=ev?2:3;
+  for(let i=0;i<n;i++){const u=pick(TW_USERS);list.push({u,t:pick(bull?TW_UP:bear?TW_DN:TW_FL),likes:Math.round(20+Math.random()*(150+mag*9000))})}
+  const f=$('feed');
+  list.forEach(x=>{const d=document.createElement('div');d.className='tw';
+    d.innerHTML=`<div class="av">${x.u[0]}</div><div><b>@${x.u[1]}</b><div class="t">${x.t}</div><div class="m">❤️ ${x.likes.toLocaleString()} &nbsp; 🔁 ${Math.round(x.likes/4).toLocaleString()}</div></div>`;f.prepend(d)});
+  while(f.children.length>6)f.lastChild.remove();
+}
+/* ambient background */
+const bgc=$('bg'),bgx=bgc.getContext('2d');const bgp=[];
+function sizeBg(){bgc.width=innerWidth;bgc.height=innerHeight}sizeBg();addEventListener('resize',sizeBg);
+for(let i=0;i<22;i++)bgp.push({x:Math.random(),y:Math.random(),s:18+Math.random()*34,v:.00006+Math.random()*.00016,g:pick(['₿','₿','$','📈','🪙','⛏️'])});
+function drawBg(){
+  bgx.clearRect(0,0,bgc.width,bgc.height);bgx.globalAlpha=.07;
+  bgp.forEach(p=>{p.y-=p.v;if(p.y<-.1)p.y=1.1;bgx.font=p.s+'px serif';bgx.fillStyle='#f7931a';bgx.fillText(p.g,p.x*bgc.width,p.y*bgc.height)});bgx.globalAlpha=1;
+}
+
+/* ============ main chart ============ */
+const cv=$('chart'),ctx=cv.getContext('2d');let hov=null;const opt={log:false,sma:true,ev:true,candle:true};
+function sizeChart(){const d=devicePixelRatio||1,r=cv.getBoundingClientRect();cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0)}
+new ResizeObserver(sizeChart).observe(cv);
+function candleAt(i){
+  if(!opt.candle)return null;
+  if(G.anim&&i===G.prices.length){const a=G.anim,sl=a.path.slice(0,(a.idx||0)+1);return {o:a.from,c:a.cur,h:Math.max(...sl),l:Math.min(...sl)}}
+  return G.candles[i]||null;
+}
+function drawCandles(g){
+  const {n,X,Y,pad,W,xmax}=g,w=Math.max(2,(W-pad.l-pad.r)/xmax*.62);
+  for(let i=1;i<n;i++){const c=candleAt(i);if(!c)continue;const up=c.c>=c.o,col=up?'#2ee59d':'#ff4d6d',x=X(i);
+    ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=1.4;ctx.shadowColor=col;ctx.shadowBlur=7;
+    ctx.beginPath();ctx.moveTo(x,Y(c.h));ctx.lineTo(x,Y(c.l));ctx.stroke();
+    const y1=Y(Math.max(c.o,c.c)),y2=Y(Math.min(c.o,c.c));ctx.fillRect(x-w/2,y1,w,Math.max(2,y2-y1));ctx.shadowBlur=0}
+}
+function geom(){
+  const W=cv.clientWidth,H=cv.clientHeight,pad={l:58,r:62,t:14,b:26};
+  const data=G.prices.slice();if(G.anim)data.push(G.anim.cur);
+  const n=data.length,xmax=Math.max(n-1,24);
+  const tf=v=>opt.log?Math.log(v):v;let lo=Infinity,hi=-Infinity;
+  data.forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v)});
+  if(opt.candle)for(let i=1;i<n;i++){const c=candleAt(i);if(c){lo=Math.min(lo,c.l);hi=Math.max(hi,c.h)}}
+  if(G.deg){const lp=liqPx(G.deg);lo=Math.min(lo,lp,G.deg.entry);hi=Math.max(hi,lp,G.deg.entry)}
+  let tl=tf(lo),th=tf(hi);const m=(th-tl)*.1||1;tl-=m;th+=m*1.5;if(!opt.log)tl=Math.max(tl,0);
+  const X=i=>pad.l+i/xmax*(W-pad.l-pad.r),Y=v=>pad.t+(1-(tf(v)-tl)/(th-tl))*(H-pad.t-pad.b);
+  return {W,H,pad,data,n,xmax,tl,th,X,Y,tf};
+}
+function drawChart(){
+  const W=cv.clientWidth,H=cv.clientHeight;ctx.clearRect(0,0,W,H);if(!G)return;
+  const g=geom(),{pad,data,n,X,Y,tl,th}=g;
+  ctx.font='11px ui-monospace,Menlo,monospace';ctx.textBaseline='middle';
+  // y grid
+  for(let k=0;k<=5;k++){
+    const tv=tl+(th-tl)*k/5,v=opt.log?Math.exp(tv):tv,y=pad.t+(1-k/5)*(H-pad.t-pad.b);
+    ctx.strokeStyle='#ffffff10';ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();
+    ctx.fillStyle='#6f7e99';ctx.textAlign='right';ctx.fillText(fk(v),pad.l-8,y);
+  }
+  // x grid (years)
+  ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  for(let i=0;i<=g.xmax;i+=12){const x=X(i);ctx.strokeStyle='#ffffff10';ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,H-pad.b);ctx.stroke();ctx.fillStyle='#6f7e99';ctx.fillText(START_YEAR+i/12,x,H-8)}
+  // halvings
+  G.halvings.forEach(h=>{if(h<n){const x=X(h);ctx.setLineDash([4,4]);ctx.strokeStyle='#f7931a77';ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,H-pad.b);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#f7931a';ctx.textAlign='left';ctx.fillText('✂ HALVING',x+4,pad.t+10)}});
+  // avg buy line
+  if(G.btc>0){const a=G.basis/G.btc,y=Y(a);if(y>pad.t&&y<H-pad.b){ctx.setLineDash([6,4]);ctx.strokeStyle='#ffd166aa';ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#ffd166';ctx.textAlign='left';ctx.fillText('your avg '+fk(a),W-pad.r+4,y+4)}}
+  if(G.deg){const d=G.deg,lp=liqPx(d);[[d.entry,'#ffffffaa','entry '+fk(d.entry),[3,3]],[lp,'#ff4d6d','☠ LIQ '+fk(lp),[8,4]]].forEach(([v,c,l,da])=>{const y=Y(v);if(y>pad.t&&y<H-pad.b){ctx.setLineDash(da);ctx.strokeStyle=c;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=c;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(l,W-pad.r+4,y)}});ctx.textBaseline='alphabetic'}
+  // area
+  const grad=ctx.createLinearGradient(0,pad.t,0,H-pad.b);grad.addColorStop(0,'#f7931a55');grad.addColorStop(1,'#f7931a00');
+  if(!opt.candle){ctx.beginPath();data.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
+  ctx.lineTo(X(n-1),H-pad.b);ctx.lineTo(X(0),H-pad.b);ctx.closePath();ctx.fillStyle=grad;ctx.fill()}
+  // sma
+  if(opt.sma&&n>6){ctx.beginPath();let s=false;for(let i=5;i<n;i++){let a=0;for(let k=0;k<6;k++)a+=data[i-k];a/=6;s?ctx.lineTo(X(i),Y(a)):ctx.moveTo(X(i),Y(a));s=true}ctx.strokeStyle='#5aa9ffcc';ctx.lineWidth=1.3;ctx.stroke()}
+  // line
+  if(opt.candle)drawCandles(g);else{ctx.beginPath();data.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
+  ctx.strokeStyle='#f7931a';ctx.lineWidth=2.4;ctx.lineJoin='round';ctx.shadowColor='#f7931a';ctx.shadowBlur=10;ctx.stroke();ctx.shadowBlur=0}
+  // trades
+  G.trades.forEach(tr=>{if(tr.t<n){const x=X(tr.t),y=Y(data[tr.t]);ctx.fillStyle=tr.type==='buy'?'#2ee59d':'#ff4d6d';ctx.beginPath();
+    if(tr.type==='buy'){ctx.moveTo(x,y+7);ctx.lineTo(x-6,y+18);ctx.lineTo(x+6,y+18)}else{ctx.moveTo(x,y-7);ctx.lineTo(x-6,y-18);ctx.lineTo(x+6,y-18)}ctx.fill()}});
+  // events
+  if(opt.ev){ctx.textAlign='center';ctx.font='14px serif';G.events.forEach(e=>{if(e.t<n){const x=X(e.t),y=Y(data[e.t]);const up=e.tone!=='bad';ctx.fillText(e.e,x,up?y-12:y+24)}});ctx.font='11px ui-monospace,Menlo,monospace'}
+  // last dot
+  const lx=X(n-1),ly=Y(data[n-1]),pu=(Math.sin(performance.now()/260)+1)/2;
+  ctx.fillStyle='#f7931a33';ctx.beginPath();ctx.arc(lx,ly,7+pu*7,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(lx,ly,4,0,7);ctx.fill();
+  ctx.fillStyle='#f7931a';const tag=f$(data[n-1]),tw=ctx.measureText(tag).width+12;ctx.fillRect(W-pad.r+2,ly-9,tw,18);ctx.fillStyle='#1a0f00';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(tag,W-pad.r+8,ly);
+  // hover
+  if(hov!==null&&hov<n){const x=X(hov),y=Y(data[hov]);ctx.strokeStyle='#ffffff55';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,H-pad.b);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,4.5,0,7);ctx.fill()}
+}
+cv.addEventListener('mousemove',e=>{
+  if(!G)return;const g=geom(),r=cv.getBoundingClientRect(),mx=e.clientX-r.left;
+  let i=Math.round((mx-g.pad.l)/(g.W-g.pad.l-g.pad.r)*g.xmax);i=clamp(i,0,g.n-1);hov=i;
+  const tip=$('tip'),v=g.data[i],pv=g.data[i-1];const ev=G.events.filter(x=>x.t===i).map(x=>x.e+' '+x.title).join('<br>');
+  const tr=G.trades.filter(x=>x.t===i).map(x=>x.type==='buy'?'🟢 You bought':'🔴 You sold').join(' ');
+  tip.innerHTML=`<div class="mini">${dlabel(i)}</div><b>${f$(v)}</b>${pv?` <span class="${v>=pv?'up':'dn'}">${pc(v/pv-1)}</span>`:''}${ev?'<br>'+ev:''}${tr?'<br>'+tr:''}`;
+  tip.style.display='block';tip.style.left=Math.min(mx+14,g.W-240)+'px';tip.style.top=(e.clientY-r.top+14)+'px';
+});
+cv.addEventListener('mouseleave',()=>{hov=null;$('tip').style.display='none'});
+[['tCan','candle'],['tLog','log'],['tSma','sma'],['tEv','ev']].forEach(([id,k])=>$(id).onclick=()=>{opt[k]=!opt[k];$(id).classList.toggle('on',opt[k])});
+
+/* ============ fx ============ */
+const fxc=$('fx'),fxx=fxc.getContext('2d');let parts=[];
+function sizeFx(){fxc.width=innerWidth;fxc.height=innerHeight}sizeFx();addEventListener('resize',sizeFx);
+function burst(kind){
+  const W=innerWidth,H=innerHeight;
+  for(let i=0;i<32;i++){
+    if(kind==='pump')parts.push({x:frand(0,W),y:H+30,vx:frand(-.6,.6),vy:-frand(4,10),g:0,e:'🚀',s:frand(24,44),l:1});
+    else if(kind==='crash')parts.push({x:frand(0,W),y:-30,vx:frand(-1,1),vy:frand(2,6),g:.05,e:pick(['📉','🩸','💀','🔻']),s:frand(24,40),l:1});
+    else parts.push({x:W/2,y:H/2,vx:frand(-9,9),vy:-frand(3,13),g:.28,e:pick(['🎉','✨','🏆','🪙','💎']),s:frand(22,38),l:1});
+  }
+}
+function drawFx(){
+  fxx.clearRect(0,0,fxc.width,fxc.height);
+  parts=parts.filter(p=>p.l>0);
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.l-=.0065;fxx.globalAlpha=Math.max(0,Math.min(1,p.l*1.5));fxx.font=p.s+'px serif';fxx.fillText(p.e,p.x,p.y)});
+  fxx.globalAlpha=1;
+}
+function fxFlash(c){const f=$('flash');f.className='';void f.offsetWidth;f.className=c}
+function shake(){const a=$('app');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}
+
+/* ============ loop ============ */
+function frame(ts){
+  if(G&&G.anim){
+    const a=G.anim,k=clamp((ts-a.start)/a.dur,0,1);
+    a.idx=Math.min(a.path.length-1,Math.floor(k*(a.path.length-1)));a.cur=a.path[a.idx];renderLive(a.cur);
+    if(k>=1){G.anim=null;a.res()}
+  }
+  drawChart();drawFx();drawBg();requestAnimationFrame(frame);
+}
+
+/* ============ modal ============ */
+function modal({emoji,title,body,buttons,tone}){
+  return new Promise(res=>{
+    const m=$('modal');m.className='modal '+(tone||'');
+    m.innerHTML=`<div class="m-emoji">${emoji||''}</div><h2>${title}</h2><div class="m-body">${body||''}</div><div class="m-btns"></div>`;
+    const bw=m.querySelector('.m-btns');
+    buttons.forEach((b,i)=>{const el=document.createElement('button');el.className='btn '+(b.cls||'');el.innerHTML=b.label;el.onclick=()=>{if(b.keep){b.on();return}$('overlay').classList.remove('show');res(i)};bw.appendChild(el)});
+    $('overlay').classList.add('show');
+  });
+}
+const RULES=`<ul class="rules">
+<li>You start with <b>$1,000</b>. Each month you pick <b>one move</b>: 🟢 Buy, 🔴 Sell or 💎 Hold (use a % of your cash / coins).</li>
+<li>Prices follow hidden <b>bull / bear / sideways</b> regimes. Watch the chart, the SMA line and the Fear &amp; Greed gauge.</li>
+<li>Real-world style <b>events strike at random</b>: exchange collapses, bans, ETF approvals, tweets, halvings, hacks…</li>
+<li>Life happens too: phishing, lost keys, bonuses, car repairs — and <b>choices</b> (altcoin tips, shady exchanges, mining rigs, insider conferences).</li>
+<li>🎰 <b>Degen mode</b>: open a 2×–25× long or short. Wicks can liquidate you even if the month closes green.</li>
+<li>💸 <b>0.5% fee</b> per trade. 🧾 <b>15% tax</b> on realized yearly gains (paid in December). 💼 You get a monthly <b>salary</b>.</li>
+<li>Beat the <b>HODL bot</b> (it invests instantly, never sells), unlock 🏆 achievements, and finish with the biggest stack!</li>
+<li>Shortcuts: <b>B</b> buy · <b>S</b> sell · <b>H</b> hold · <b>D</b> degen · <b>Enter</b> confirm.</li></ul>`;
+
+/* ============ start / end ============ */
+function toast(msg){const t=document.createElement('div');t.className='toast';t.innerHTML=msg;$('toasts').appendChild(t);setTimeout(()=>t.remove(),3200)}
+async function startScreen(first){
+  let dk='normal',yrs=10;
+  const hm=(location.hash||'').match(/seed-(\d{1,9})(?:-(\d{1,9}))?/);const hs=hm?hm[1]+(hm[2]?'-'+hm[2]:''):'';
+  const body=`<p style="text-align:center;margin:0 0 6px">Turn <b>$1,000</b> into a fortune — or a cautionary tale.<br>History's craziest crypto moments hit you <b>at random</b>.</p>
+  <details><summary>📖 How to play</summary>${RULES}</details>
+  <div class="mini" style="text-align:center">Difficulty</div><div class="opt" id="optD">${Object.keys(DIFF).map(k=>`<button class="chip ${k===dk?'on':''}" data-k="${k}">${DIFF[k].name}<br><span class="mini">${DIFF[k].desc}</span></button>`).join('')}</div>
+  <div class="mini" style="text-align:center">Game length</div><div class="opt" id="optY">${[3,5,10].map(y=>`<button class="chip ${y===yrs?'on':''}" data-y="${y}">${y} years</button>`).join('')}</div>
+  <div class="mini" style="text-align:center">Friend's market code <span style="opacity:.6">(same code = same prices · add -score to chase a friend)</span></div>
+  <div class="seedrow"><input id="seedIn" inputmode="numeric" maxlength="19" placeholder="random" value="${hs}"></div>`;
+  const pr=modal({emoji:'',title:'<div class="hero">HODL QUEST</div><div class="mini">THE BITCOIN SURVIVAL GAME</div>',body,buttons:[{label:'🚀 Start trading',cls:'pri'},{label:'📅 Daily challenge<small>same market for everyone today</small>'}]});
+  $('optD').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;dk=b.dataset.k;[...$('optD').children].forEach(c=>c.classList.toggle('on',c===b))};
+  $('optY').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;yrs=+b.dataset.y;[...$('optY').children].forEach(c=>c.classList.toggle('on',c===b))};
+  const typed=()=>{const m=((($('seedIn')||{}).value)||'').trim().match(/^(\d{1,9})(?:-(\d{1,9}))?$/);return m?{seed:+m[1],target:m[2]?+m[2]:0}:{seed:0,target:0}};
+  $('modal').querySelectorAll('.m-btns .btn').forEach(bt=>bt.addEventListener('click',()=>{window.__seedTyped=typed()},true));
+  const i=await pr;
+  let seed=0,target=0;
+  if(i===1){const d=new Date();seed=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
+  else{const q=window.__seedTyped||{};seed=q.seed;target=q.target}
+  newGame(dk,yrs,seed||(100000+Math.floor(Math.random()*899999)),target);
+}
+const RANKS=[[.5,'☠️','Rekt Intern','Bought the top. Sold the bottom. A true classic.'],[1,'📄','Paper Hands','Folded under pressure. Again.'],[2,'🙂','Casual HODLer','Not bad. Mom is mildly impressed.'],[5,'🧠','Crypto Native','Charts fear me. Landlords respect me.'],[15,'🐋','Whale','The market moves when I sneeze.'],[1e12,'👻',"Satoshi's Ghost",'Is this even legal? Asking for a regulator.']];
+function persona(){
+  const S=G.stats,T=Math.max(1,G.t);
+  if(S.liqs>0||S.degen>=2)return ['🎰','The Degen','Leverage is a lifestyle. Liquidation is cardio.'];
+  if(S.panic>=2)return ['🧻','The Panic Seller','You sold every red candle. The candles thank you.'];
+  if(S.fomo>=3)return ['🤡','The FOMO Victim','You bought every green candle. At the top. Every time.'];
+  if(S.dip>=3)return ['🛒','The Dip Buyer','Every dip is a sale. Your wallet sometimes disagrees.'];
+  if(S.holds>=T*.7)return ['💎','Diamond Hands','You did nothing. Brilliantly.'];
+  if(S.buys+S.sells>=T*.6)return ['⚡','The Overtrader','The exchange fees thank you for your service.'];
+  return ['🧘','The Balanced One','Calm, calculated, slightly boring.'];
+}
+function recap(){
+  const nh=G.nwHist,sal=G.D.salary;let bi=1,wi=1,bd=-1e18,wd=1e18,peak=0,dd=0;
+  for(let i=1;i<nh.length;i++){const d=nh[i]-nh[i-1]-sal;if(d>bd){bd=d;bi=i}if(d<wd){wd=d;wi=i}}
+  nh.forEach(v=>{peak=Math.max(peak,v);dd=Math.max(dd,peak?(peak-v)/peak:0)});
+  return {bd,bi,wd,wi,dd};
+}
+async function wrapped(pers,rc){
+  const S=G.stats;
+  const slides=[
+   {e:pers[0],title:'You are…',big:pers[1],line:pers[2]},
+   {e:'🤩',title:'Your best month',big:'+'+f$(rc.bd),line:`${dlabel(rc.bi)} — you looked like a genius.`},
+   {e:'🩸',title:'Your worst month',big:f$(rc.wd),line:`${dlabel(rc.wi)} — we do not talk about it.`},
+   {e:'😬',title:'The receipts',big:'−'+(rc.dd*100).toFixed(0)+'%',line:`Max drawdown. ${S.soldBeforePump?`Sold right before a 20%+ pump ${S.soldBeforePump}×. `:''}${S.liqs?`Liquidated ${S.liqs}×. `:''}${S.panic?`Panic-sold ${S.panic}×. `:''}${S.dip?`Bought ${S.dip} dips.`:''}`}
+  ];
+  for(const sl of slides){sfx('event');const i=await modal({emoji:sl.e,title:sl.title,body:`<div class="big">${sl.big}</div><p style="text-align:center;margin:0">${sl.line}</p>`,buttons:[{label:'Next ▶',cls:'pri'},{label:'Skip'}]});if(i===1)break}
+}
+function makeCard(R,n,ratio,beat,pers,rc,code){
+  const H=1420,c=document.createElement('canvas');c.width=1080;c.height=H;const x=c.getContext('2d');const win=ratio>=1;
+  let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a0d14');g.addColorStop(1,win?'#0b2a1e':'#2d0d18');x.fillStyle=g;x.fillRect(0,0,1080,H);
+  g=x.createRadialGradient(540,330,10,540,330,640);g.addColorStop(0,win?'#f7931a66':'#ff4d6d55');g.addColorStop(1,'transparent');x.fillStyle=g;x.fillRect(0,0,1080,H);
+  x.textAlign='center';x.fillStyle='#f7931a';x.font='800 46px system-ui,sans-serif';x.fillText('₿  HODL QUEST',540,92);
+  x.font='200px serif';x.fillText(R[1],540,340);
+  x.fillStyle='#fff';x.font='900 72px system-ui,sans-serif';x.fillText(R[2],540,432);
+  x.fillStyle='#ffd166';x.font='700 34px system-ui,sans-serif';x.fillText(pers[0]+' '+pers[1],540,488);
+  x.fillStyle='#8da0bf';x.font='600 34px system-ui,sans-serif';x.fillText('Started with $1,000. Ended with',540,560);
+  let fs=150;const txt=f$(n);x.font=`800 ${fs}px ui-monospace,Menlo,monospace`;while(x.measureText(txt).width>960){fs-=6;x.font=`800 ${fs}px ui-monospace,Menlo,monospace`}
+  x.fillStyle=win?'#ffd166':'#ff8fa3';x.fillText(txt,540,560+fs*.88);
+  x.fillStyle='#e8edf7';x.font='700 38px system-ui,sans-serif';x.fillText(`${ratio.toFixed(1)}× on ${f$(G.deposited)} deposited`,540,758);
+  x.fillStyle='#ffffff10';x.beginPath();x.roundRect(60,792,960,320,24);x.fill();
+  x.save();x.translate(90,820);lineChart(x,900,262,[{d:G.holdHist,c:'#dfe6f5',w:3,dash:[10,8]},{d:G.nwHist,c:'#ffd166',w:6}],10);x.restore();
+  x.font='600 26px system-ui,sans-serif';x.textAlign='left';x.fillStyle='#ffd166';x.fillText('━ me',90,1098);x.fillStyle='#dfe6f5';x.fillText('╍ HODL bot',200,1098);x.textAlign='center';
+  x.fillStyle=beat?'#2ee59d':'#ff8fa3';x.font='800 40px system-ui,sans-serif';x.fillText(beat?'🤖 I beat the HODL bot':'🤖 The HODL bot beat me',540,1170);
+  x.fillStyle='#e8edf7';x.font='700 32px system-ui,sans-serif';x.fillText(`🤩 Best month +${f$(rc.bd)}   🩸 Max drawdown −${(rc.dd*100).toFixed(0)}%`,540,1226);
+  x.fillStyle='#b6c1d6';x.font='italic 600 30px system-ui,sans-serif';x.fillText('“'+R[3]+'”',540,1278);
+  x.font='44px serif';x.fillText([...G.ach].slice(0,10).map(k=>ACH[k][0]).join(' ')||'—',540,1342);
+  x.fillStyle='#f7931a';x.font='800 30px system-ui,sans-serif';x.fillText(`🎯 Beat me: enter code ${code}`,540,1388);
+  return c;
+}
+async function endGame(){
+  G.busy=true;const P=price(),n=nw(),h=G.holdBtc*P,ratio=n/G.deposited,beat=n>h;
+  const R=RANKS.find(r=>ratio<r[0]);
+  if(G.target&&n>G.target)unlock('friend');
+  let best=0;const key='hq_best_'+G.dk+'_'+G.years;
+  try{best=+localStorage.getItem(key)||0;if(n>best)localStorage.setItem(key,String(Math.round(n)))}catch(e){}
+  sfx(ratio>=1?'win':'bad');if(ratio>=1){burst('win');setTimeout(()=>burst('win'),600)}else burst('crash');
+  const pers=persona(),rc=recap(),code=G.seed+'-'+Math.round(n);
+  await wrapped(pers,rc);
+  const share=`${R[1]} HODL Quest — ${R[2]} (${pers[0]} ${pers[1]})\n$1,000 → ${f$(n)} (${ratio.toFixed(1)}×) · ${beat?'beat':'lost to'} the HODL bot\n🎯 Beat my score on the SAME market — enter code ${code} (${G.D.name}, ${G.years}y)`;
+  const card=makeCard(R,n,ratio,beat,pers,rc,code);
+  const fr=G.target?`<p style="text-align:center;font-weight:800;margin:0 0 10px" class="${n>G.target?'up':'dn'}">🎯 ${n>G.target?'You BEAT':'You lost to'} your friend's ${f$(G.target)}!</p>`:'';
+  const body=`${fr}<img class="cardimg" src="${card.toDataURL('image/png')}" alt="Your result card">
+   <p class="mini" style="text-align:center">📸 Right-click / long-press the card to save it · ${n>best?'🆕 NEW PERSONAL BEST':'Best here: '+f$(best)}</p>
+   <textarea readonly style="width:100%;height:76px;background:#0b1020;color:#b6c1d6;border:1px solid var(--line);border-radius:8px;padding:6px;font:12px var(--mono)">${share}</textarea>`;
+  const copyText=async()=>{try{await navigator.clipboard.writeText(share);toast('📋 Challenge copied — paste it anywhere!')}catch(e){$('modal').querySelector('textarea').select();toast('Select & copy the text below')}};
+  const copyImg=async()=>{try{const blob=await new Promise(r=>card.toBlob(r));await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('🖼️ Image copied!')}catch(e){toast('Right-click / long-press the card to save it')}};
+  await modal({emoji:'',title:`Game over — ${dlabel(G.T)}`,tone:ratio>=1?'good':'bad',body,buttons:[
+    {label:'🔁 Play again',cls:'pri'},{label:'📋 Copy challenge',keep:true,on:copyText},{label:'🖼️ Copy image',keep:true,on:copyImg}]});
+  await startScreen(false);
+}
+
+/* ============ wiring ============ */
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>G&&!G.busy&&setMode(b.dataset.m));
+document.querySelectorAll('.chip[data-p]').forEach(b=>b.onclick=()=>{if(!G||G.busy)return;G.pct=+b.dataset.p;$('slider').value=G.pct;syncChips();renderPreview()});
+$('slider').oninput=()=>{G.pct=+$('slider').value;syncChips();renderPreview()};
+function syncChips(){document.querySelectorAll('.chip[data-p]').forEach(c=>c.classList.toggle('on',+c.dataset.p===G.pct))}
+document.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>{if(!G||G.busy)return;G.side=b.dataset.side;syncDeg();renderPreview()});
+document.querySelectorAll('[data-lev]').forEach(b=>b.onclick=()=>{if(!G||G.busy)return;G.lev=+b.dataset.lev;syncDeg();renderPreview()});
+$('go').onclick=confirmAction;
+$('btnHelp').onclick=()=>{if($('overlay').classList.contains('show'))return;modal({emoji:'📖',title:'How to play',body:RULES,buttons:[{label:'Got it',cls:'pri'}]})};
+function syncSound(){$('btnSound').textContent=muted?'🔇':'🔊'}
+$('btnSound').onclick=()=>{muted=!muted;try{localStorage.setItem('hq_mute',muted?'1':'0')}catch(e){}syncSound();if(!muted)sfx('hold')};syncSound();
+addEventListener('keydown',e=>{
+  if(!G||G.busy||$('overlay').classList.contains('show')||e.target.tagName==='TEXTAREA')return;
+  const k=e.key.toLowerCase();
+  if(k==='b')setMode('buy');else if(k==='s')setMode('sell');else if(k==='h')setMode('hold');else if(k==='d')setMode('degen');
+  else if(k==='enter'){e.preventDefault();confirmAction()}
+  else if(k==='arrowright'&&G.mode!=='hold'){G.pct=clamp(G.pct+5,1,100);$('slider').value=G.pct;syncChips();renderPreview()}
+  else if(k==='arrowleft'&&G.mode!=='hold'){G.pct=clamp(G.pct-5,1,100);$('slider').value=G.pct;syncChips();renderPreview()}
+});
+requestAnimationFrame(frame);
+startScreen(true);
+</script>
+</body>
+</html>
